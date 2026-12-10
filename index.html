@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hogwarts School of Witchcraft and Wizardry</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Pinyon+Script&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --ink: #302014;
+  --green-ink: #24452f;
+  --parchment: #ead8ae;
+  --parchment-dark: #c5a878;
+  --gold: #d8bd7e;
+  --wine: #781e20;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  min-height: 100vh;
+  color: var(--ink);
+  background:
+    radial-gradient(ellipse at 50% 20%, rgba(116,85,52,.55), transparent 55%),
+    radial-gradient(ellipse at center, #493522 0%, #21170f 78%);
+  font-family: "IM Fell English", Georgia, serif;
+  overflow-x: hidden;
+}
+
+button, input { font: inherit; }
+button { -webkit-tap-highlight-color: transparent; }
+
+/* Magical atmosphere */
+.stars, .motes {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.star {
+  position: absolute;
+  color: #f4d995;
+  opacity: .35;
+  text-shadow: 0 0 12px #f4d995;
+  animation: twinkle var(--duration, 3s) ease-in-out infinite alternate;
+}
+
+.mote {
+  position: absolute;
+  bottom: -30px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #f2d38a;
+  box-shadow: 0 0 12px 3px rgba(242,211,138,.5);
+  animation: drift var(--drift, 13s) linear infinite;
+}
+
+@keyframes twinkle {
+  from { opacity:.12; transform:scale(.7) rotate(0); }
+  to { opacity:.95; transform:scale(1.25) rotate(35deg); }
+}
+
+@keyframes drift {
+  from { transform:translate3d(0,0,0); opacity:0; }
+  12% { opacity:.8; }
+  to { transform:translate3d(var(--sway,50px),-110vh,0); opacity:0; }
+}
+
+.page {
+  display: none;
+  min-height: 100vh;
+  position: relative;
+  z-index: 1;
+  padding: 48px 20px;
+  text-align: center;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+}
+
+.page.active { display: flex; animation: pageArrive .85s ease both; }
+
+@keyframes pageArrive {
+  from { opacity:0; transform:translateY(16px) scale(.99); filter:blur(3px); }
+  to { opacity:1; transform:none; filter:none; }
+}
+
+.entry-title {
+  color: #e2c987;
+  font-family: "UnifrakturMaguntia", serif;
+  font-size: clamp(38px, 7vw, 68px);
+  font-weight: 400;
+  margin-bottom: 28px;
+  text-shadow: 0 4px 18px #000, 0 0 25px rgba(218,185,111,.3);
+  letter-spacing: 1px;
+}
+
+/* Envelope */
+.envelope-wrap {
+  perspective: 1200px;
+  filter: drop-shadow(0 25px 25px rgba(0,0,0,.45));
+}
+
+.envelope {
+  width: min(88vw, 470px);
+  height: 292px;
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 18% 22%, rgba(255,248,216,.42), transparent 34%),
+    radial-gradient(ellipse at 82% 78%, rgba(105,65,29,.22), transparent 45%),
+    repeating-linear-gradient(8deg, rgba(104,72,39,.045) 0 1px, transparent 1px 5px),
+    linear-gradient(135deg,#e1c99b,#b9915c 75%,#a77c4c);
+  border: 1px solid #76522e;
+  border-radius: 5px;
+  box-shadow: inset 0 0 24px rgba(92,57,27,.24), inset 0 0 3px #fff2;
+  transform-style: preserve-3d;
+  transition: transform .8s ease;
+}
+
+.envelope:before {
+  content:"";
+  position:absolute;
+  inset:9px;
+  border:1px solid rgba(111,75,40,.35);
+  pointer-events:none;
+  z-index:1;
+}
+
+.envelope:after {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:2;
+  pointer-events:none;
+  background:
+    linear-gradient(145deg, transparent 49.5%, rgba(117,78,42,.42) 50%, transparent 50.7%),
+    linear-gradient(215deg, transparent 49.5%, rgba(117,78,42,.42) 50%, transparent 50.7%);
+}
+
+.address {
+  position:absolute;
+  z-index:3;
+  top:42px;
+  left:26px;
+  right:26px;
+  color:var(--green-ink);
+  font-family:"IM Fell English", Georgia, serif;
+  font-style:italic;
+  font-size:25px;
+  line-height:1.12;
+  transform:rotate(-1deg);
+  text-align:center;
+}
+
+.envelope-flap {
+  position:absolute;
+  top:0;
+  left:0;
+  width:100%;
+  height:60%;
+  z-index:5;
+  transform-origin:top;
+  transform-style:preserve-3d;
+  clip-path:polygon(0 0,100% 0,50% 100%);
+  background:linear-gradient(155deg,#e9d4a8,#c7a16c 75%);
+  filter:drop-shadow(0 4px 3px rgba(67,43,23,.25));
+  transition:transform 1.1s cubic-bezier(.2,.75,.25,1), z-index .1s;
+}
+
+.envelope.open .envelope-flap {
+  transform:rotateX(180deg);
+  z-index:0;
+}
+
+.seal {
+  position:absolute;
+  z-index:8;
+  top:118px;
+  left:50%;
+  transform:translateX(-50%);
+  width:88px;
+  height:88px;
+  border-radius:50%;
+  cursor:pointer;
+  border:0;
+  color:#e8cf91;
+  display:grid;
+  place-items:center;
+  background:radial-gradient(circle at 35% 27%,#bd4b3e 0,#8d1d20 48%,#5d1015 100%);
+  box-shadow:
+    inset 0 0 0 4px #8d302b,
+    inset 0 0 0 7px rgba(224,174,113,.45),
+    0 7px 13px rgba(45,15,10,.55);
+  transition:transform .35s, opacity .5s, filter .3s;
+}
+
+.seal:before {
+  content:"";
+  position:absolute;
+  inset:12px;
+  border:1px solid #d7b978;
+  border-radius:50%;
+}
+
+.seal:hover {
+  transform:translateX(-50%) scale(1.1) rotate(-5deg);
+  filter:drop-shadow(0 0 12px #e8bd68);
+}
+
+.seal span {
+  font-family:"UnifrakturMaguntia",serif;
+  font-size:48px;
+}
+
+.envelope.open { animation: envelopeLift 1.2s ease forwards; }
+
+@keyframes envelopeLift {
+  45% { transform:translateY(-12px) rotateX(4deg); }
+  100% { transform:translateY(10px) scale(.96); opacity:.35; }
+}
+
+.instruction {
+  color:#e5ca8e;
+  font-family:"IM Fell English SC",serif;
+  letter-spacing:3px;
+  margin-top:34px;
+  font-size:15px;
+  animation:instructionGlow 2s ease-in-out infinite;
+}
+
+@keyframes instructionGlow {
+  50% { opacity:.45; text-shadow:0 0 15px #e6c47a; }
+}
+
+/* Aged paper */
+.paper {
+  position:relative;
+  isolation:isolate;
+  overflow:visible;
+  background:
+    radial-gradient(ellipse at 12% 8%,rgba(255,255,226,.46),transparent 27%),
+    radial-gradient(ellipse at 90% 88%,rgba(128,84,38,.18),transparent 35%),
+    repeating-linear-gradient(2deg,rgba(110,78,43,.035) 0 1px,transparent 1px 4px),
+    linear-gradient(112deg,#f0dfb9 0%,#e8d3a7 42%,#ddc395 100%);
+  color:var(--ink);
+  box-shadow:
+    0 24px 55px rgba(0,0,0,.5),
+    0 4px 8px rgba(0,0,0,.25),
+    inset 0 0 38px rgba(127,84,39,.16),
+    inset 0 0 2px #fff;
+}
+
+.paper:before {
+  content:"";
+  position:absolute;
+  inset:9px;
+  border:1px solid rgba(119,83,43,.36);
+  pointer-events:none;
+  z-index:-1;
+}
+
+.paper:after {
+  content:"";
+  position:absolute;
+  inset:-4px;
+  z-index:-2;
+  pointer-events:none;
+  background:linear-gradient(135deg,#b28c5c,#e8d3a7 20%,#b58d5b 85%,#8f683f);
+  clip-path:polygon(1% 0,98% 1%,100% 4%,99% 97%,96% 100%,3% 99%,0 96%,1% 4%);
+  filter:blur(.2px);
+}
+
+.paper-corner {
+  position:absolute;
+  top:0;
+  right:0;
+  width:52px;
+  height:52px;
+  background:linear-gradient(225deg,rgba(112,78,42,.22),rgba(255,246,218,.65) 48%,transparent 50%);
+  filter:drop-shadow(-2px 2px 2px rgba(70,45,22,.12));
+}
+
+/* Acceptance letter */
+.letter {
+  width:min(92vw,740px);
+  min-height:590px;
+  padding:clamp(34px,6vw,68px);
+  text-align:left;
+  transform:rotate(-.35deg);
+  animation:paperUnfurl 1.15s cubic-bezier(.2,.75,.25,1) both;
+}
+
+@keyframes paperUnfurl {
+  from { opacity:0; transform:rotateX(12deg) rotate(-1.5deg) translateY(35px) scale(.97); }
+  to { opacity:1; transform:rotate(-.35deg) translateY(0) scale(1); }
+}
+
+.letter-heading {
+  font-family:"IM Fell English SC",serif;
+  text-align:center;
+  font-size:clamp(19px,3vw,25px);
+  line-height:1.45;
+  letter-spacing:1.5px;
+  color:#56391f;
+  margin-bottom:38px;
+}
+
+.letter-heading:after {
+  content:"✦  ❦  ✦";
+  display:block;
+  font-size:17px;
+  letter-spacing:7px;
+  color:#8b683d;
+  margin-top:13px;
+}
+
+.letter-body {
+  font-family:"IM Fell English", Georgia, serif;
+  font-style:italic;
+  font-size:clamp(23px,3.2vw,29px);
+  line-height:1.45;
+  color:#2d281c;
+}
+
+.letter-body p { margin:0 0 17px; }
+
+.signature {
+  margin-top:25px;
+  font-family:"IM Fell English", Georgia, serif;
+  font-style:italic;
+  font-size:25px;
+  line-height:1.3;
+}
+
+.signature strong {
+  display:inline-block;
+  font-family:"Pinyon Script",cursive;
+  font-weight:400;
+  font-size:clamp(38px,6vw,48px);
+  color:#263f2d;
+  transform:rotate(-3deg);
+}
+
+.letter-bottom {
+  margin-top:36px;
+  text-align:center;
+  font-family:"IM Fell English SC",serif;
+  font-size:12px;
+  letter-spacing:3px;
+  color:#74512c;
+}
+
+/* Buttons */
+.magic-button {
+  border:1px solid #d7b66f;
+  border-radius:2px;
+  color:#ead39b;
+  background:linear-gradient(145deg,#49311f,#25190f);
+  padding:13px 23px;
+  margin-top:28px;
+  cursor:pointer;
+  font-family:"IM Fell English SC",serif;
+  letter-spacing:1.5px;
+  font-size:13px;
+  box-shadow:0 5px 13px #0005;
+  transition:transform .25s, box-shadow .25s, background .25s;
+}
+
+.magic-button:hover {
+  transform:translateY(-3px);
+  background:linear-gradient(145deg,#76502a,#3c2819);
+  box-shadow:0 8px 20px #0007,0 0 16px #d6b16b55;
+}
+
+.magic-button:active { transform:translateY(0); }
+
+.magic-button:focus-visible,
+.supply-item:focus-visible {
+  outline:2px solid #e6c47a;
+  outline-offset:4px;
+}
+
+/* Books and equipment list */
+.supply-paper {
+  width:min(95vw,880px);
+  padding:clamp(30px,5vw,54px);
+  transform:rotate(.2deg);
+}
+
+.supply-title {
+  font-family:"UnifrakturMaguntia",serif;
+  color:#51351e;
+  font-size:clamp(37px,6vw,53px);
+  font-weight:400;
+  margin-bottom:8px;
+}
+
+.supply-subtitle {
+  font-family:"IM Fell English",serif;
+  font-style:italic;
+  font-size:25px;
+  color:#73502c;
+  margin-bottom:32px;
+}
+
+.section-heading {
+  font-family:"IM Fell English SC",serif;
+  text-align:left;
+  font-size:21px;
+  color:#742e24;
+  border-bottom:1px solid #8e7045;
+  padding-bottom:9px;
+  margin:28px 0 12px;
+}
+
+/* Plain parchment entries — no gray blocks */
+.supply-item {
+  display:flex;
+  width:100%;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+  text-align:left;
+  padding:13px 12px;
+  border:0;
+  border-bottom:1px dashed #9c8155;
+  border-radius:0;
+  background:transparent;
+  color:var(--ink);
+  appearance:none;
+  -webkit-appearance:none;
+  cursor:pointer;
+  transition:background .25s, padding .25s, transform .25s;
+  font-family:"IM Fell English",serif;
+  font-size:18px;
+}
+
+.supply-item:hover {
+  background:rgba(177,145,93,.16);
+  padding-left:20px;
+  transform:translateX(3px);
+}
+
+.supply-item span:last-child {
+  color:#8a3124;
+  font-family:"IM Fell English SC",serif;
+  font-size:12px;
+  white-space:nowrap;
+}
+
+.detail-note {
+  margin-top:28px;
+  font-family:"IM Fell English",serif;
+  font-style:italic;
+  font-size:22px;
+  color:#78552d;
+}
+
+/* Individual item detail */
+.detail-paper {
+  width:min(94vw,760px);
+  padding:clamp(28px,5vw,52px);
+  transform:rotate(-.2deg);
+}
+
+.detail-icon {
+  font-size:53px;
+  margin-bottom:10px;
+  filter:drop-shadow(0 4px 3px #6b492b55);
+}
+
+.detail-title {
+  font-family:"UnifrakturMaguntia",serif;
+  color:#702c22;
+  font-size:clamp(34px,5.5vw,48px);
+  font-weight:400;
+  line-height:1.12;
+  margin-bottom:16px;
+}
+
+.detail-description {
+  max-width:650px;
+  margin:0 auto;
+  font-family:"IM Fell English",serif;
+  font-style:italic;
+  font-size:clamp(23px,3.1vw,28px);
+  line-height:1.42;
+  color:#352419;
+}
+
+/* Long parchment scroll for each book */
+.book-scroll {
+  position:relative;
+  width:min(100%,650px);
+  margin:32px auto 10px;
+  padding:34px 28px 42px;
+  text-align:left;
+  background:
+    radial-gradient(ellipse at 15% 10%,rgba(255,255,230,.48),transparent 30%),
+    radial-gradient(ellipse at 90% 85%,rgba(124,80,36,.16),transparent 38%),
+    repeating-linear-gradient(1deg,rgba(106,73,38,.045) 0 1px,transparent 1px 5px),
+    linear-gradient(105deg,#efdfba,#e5d0a4 50%,#ead7b0);
+  border-left:1px solid rgba(120,83,43,.38);
+  border-right:1px solid rgba(120,83,43,.38);
+  box-shadow:inset 0 0 28px rgba(119,77,35,.13),0 8px 18px rgba(56,36,18,.13);
+}
+
+.book-scroll:before,
+.book-scroll:after {
+  content:"";
+  position:absolute;
+  left:-9px;
+  right:-9px;
+  height:19px;
+  border-radius:50%;
+  background:linear-gradient(#b18a56,#e6d0a4 45%,#b18a56);
+  border:1px solid rgba(104,70,36,.55);
+  box-shadow:0 3px 6px rgba(50,31,14,.22),inset 0 2px 3px rgba(255,244,211,.55);
+}
+
+.book-scroll:before { top:-9px; }
+.book-scroll:after { bottom:-9px; }
+
+.book-scroll-heading {
+  text-align:center;
+  font-family:"IM Fell English SC",serif;
+  color:#74502d;
+  font-size:14px;
+  letter-spacing:2px;
+  margin-bottom:24px;
+}
+
+.book-entry {
+  min-height:620px;
+  color:#30251a;
+  font-family:"IM Fell English",Georgia,serif;
+  font-style:italic;
+  font-size:22px;
+  line-height:1.85;
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
+
+.book-entry p { margin:0 0 20px; text-indent:2em; }
+.book-entry p:first-child { text-indent:0; }
+.book-entry .entry-placeholder { color:rgba(74,54,32,.55); }
+
+.book-scroll-footer {
+  margin-top:28px;
+  text-align:center;
+  font-family:"IM Fell English SC",serif;
+  color:#86643a;
+  font-size:11px;
+  letter-spacing:3px;
+}
+
+/* Equipment photo gallery */
+.gallery {
+  width:min(100%,570px);
+  margin:28px auto 8px;
+  padding:13px;
+  background:rgba(116,79,42,.13);
+  border:1px solid rgba(111,76,39,.48);
+  box-shadow:inset 0 0 18px rgba(104,67,31,.12),0 8px 17px rgba(68,44,22,.13);
+}
+
+.gallery-frame {
+  position:relative;
+  width:100%;
+  aspect-ratio:16/10;
+  overflow:hidden;
+  display:grid;
+  place-items:center;
+  background:
+    linear-gradient(135deg,rgba(255,255,255,.18),transparent 40%),
+    repeating-linear-gradient(45deg,#d3bd91 0 8px,#d9c69f 8px 16px);
+  border:7px solid #8d6c43;
+  box-shadow:inset 0 0 0 1px #f0dfb8,0 3px 8px #39271755;
+}
+
+.gallery-frame:before {
+  content:"";
+  position:absolute;
+  inset:5px;
+  border:1px solid rgba(255,245,212,.55);
+  pointer-events:none;
+  z-index:2;
+}
+
+.gallery-frame img {
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  display:none;
+  background:rgba(38,27,17,.08);
+  animation:imageReveal .5s ease both;
+}
+
+.gallery-frame img.visible { display:block; }
+
+@keyframes imageReveal {
+  from { opacity:0; transform:scale(1.025); filter:sepia(.5); }
+  to { opacity:1; transform:scale(1); filter:none; }
+}
+
+.gallery-placeholder {
+  padding:20px;
+  color:#725431;
+  font-family:"IM Fell English",serif;
+  font-style:italic;
+  font-size:25px;
+  line-height:1.2;
+}
+
+.gallery-placeholder span {
+  display:block;
+  font-family:"IM Fell English SC",serif;
+  font-size:11px;
+  letter-spacing:2px;
+  margin-top:10px;
+}
+
+.gallery-controls {
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:15px;
+  margin-top:12px;
+}
+
+.gallery-controls button {
+  min-width:100px;
+  padding:9px 13px;
+  border:1px solid #8b6b42;
+  color:#51351e;
+  background:linear-gradient(#f0dfba,#d4bd91);
+  cursor:pointer;
+  font-family:"IM Fell English SC",serif;
+  font-size:12px;
+  transition:transform .2s,background .2s;
+}
+
+.gallery-controls button:hover {
+  background:#c6a875;
+  transform:translateY(-2px);
+}
+
+.gallery-counter {
+  min-width:48px;
+  color:#76532d;
+  font-family:"IM Fell English",serif;
+  font-style:italic;
+  font-size:14px;
+}
+
+@media (max-width:600px) {
+  .page { padding:30px 13px; }
+  .envelope { height:255px; }
+  .address { top:35px; font-size:22px; }
+  .seal { top:104px; width:78px; height:78px; }
+  .letter { min-height:0; padding:35px 27px; }
+  .letter-heading { margin-bottom:28px; }
+  .supply-paper { padding:29px 20px; }
+  .supply-item { font-size:16px; }
+  .gallery-controls { gap:8px; }
+  .gallery-controls button { min-width:88px; padding:9px 8px; }
+  .book-scroll { padding:30px 21px 38px; }
+  .book-entry { min-height:540px; font-size:19px; line-height:1.75; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *:before, *:after {
+    animation-duration:.01ms !important;
+    animation-iteration-count:1 !important;
+    scroll-behavior:auto !important;
+    transition-duration:.01ms !important;
+  }
+}
+</style>
+</head>
+
+<body>
+<div class="stars" id="stars" aria-hidden="true"></div>
+<div class="motes" id="motes" aria-hidden="true"></div>
+
+<!-- ENTRY PAGE -->
+<section class="page active" id="entry">
+  <h1 class="entry-title">Hogwarts Acceptance Letter</h1>
+  <div class="envelope-wrap">
+    <div class="envelope" id="envelope">
+      <div class="envelope-flap"></div>
+      <button class="seal" id="seal" type="button" onclick="openLetter()" aria-label="Open Hogwarts letter">
+        <span>H</span>
+      </button>
+    </div>
+  </div>
+  <p class="instruction">✦ CLICK UPON THE SEAL ✦</p>
+</section>
+
+<!-- ACCEPTANCE LETTER -->
+<section class="page" id="letterPage">
+  <article class="paper letter">
+    <div class="paper-corner"></div>
+    <h2 class="letter-heading">Hogwarts<br>School of Witchcraft and Wizardry</h2>
+    <div class="letter-body">
+      <p>Dear Ms. Cabajar,</p>
+      <p>We are pleased to inform you that you have been accepted at Hogwarts School of Witchcraft and Wizardry.</p>
+      <p>Please find enclosed a list of necessary books and equipment.</p>
+      <p>Term begins on the <strong>23rd of October</strong>. We await your owl by no later than the <strong>12th of August</strong>.</p>
+      <div class="signature">
+        Yours Sincerely,<br>
+        <strong>Minerva McGonagall</strong><br>
+        Deputy Headmistress
+      </div>
+    </div>
+    <div class="letter-bottom">DRACO DORMIENS NUNQUAM TITILLANDUS</div>
+  </article>
+  <button class="magic-button" type="button" onclick="showPage('supplyPage')">TURN OVER THE LETTER ✦</button>
+</section>
+
+<!-- BOOKS AND EQUIPMENT -->
+<section class="page" id="supplyPage">
+  <div class="paper supply-paper">
+    <div class="paper-corner"></div>
+    <h1 class="supply-title">List of Books and Equipment</h1>
+    <p class="supply-subtitle">Required for the curious first-year witch</p>
+    <h2 class="section-heading">✦ BOOKS ✦</h2>
+    <div id="bookList"></div>
+    <h2 class="section-heading">✦ EQUIPMENT ✦</h2>
+    <div id="equipmentList"></div>
+    <p class="detail-note">Kindly ensure that all required materials are obtained before the commencement of term.</p>
+    <button class="magic-button" type="button" onclick="showPage('letterPage')">BACK TO ACCEPTANCE LETTER</button>
+  </div>
+</section>
+
+<!-- BOOK OR EQUIPMENT DETAIL -->
+<section class="page" id="detailPage">
+  <article class="paper detail-paper">
+    <div class="paper-corner"></div>
+    <div class="detail-icon" id="detailIcon">📖</div>
+    <h1 class="detail-title" id="detailTitle"></h1>
+    <p class="detail-description" id="detailDescription"></p>
+
+    <!-- Separate long scroll for each book -->
+    <div class="book-scroll" id="bookScroll" hidden>
+      <div class="book-scroll-heading">✦ A PERSONAL ACCOUNT ✦</div>
+      <div class="book-entry" id="bookEntry"></div>
+      <div class="book-scroll-footer">FINIS · THE END OF THIS CHAPTER · FINIS</div>
+    </div>
+
+    <!-- Equipment photo gallery -->
+    <div class="gallery" id="equipmentGallery" hidden>
+      <div class="gallery-frame" id="galleryFrame">
+        <div class="gallery-placeholder" id="galleryPlaceholder">
+          No photograph has been placed here yet.
+          <span>AN EMPTY PORTRAIT FRAME AWAITS ITS SUBJECT</span>
+        </div>
+        <img id="galleryImage" alt="Equipment photograph">
+      </div>
+      <div class="gallery-controls">
+        <button type="button" onclick="changeGalleryImage(-1)">← BACK</button>
+        <span class="gallery-counter" id="galleryCounter">0 / 0</span>
+        <button type="button" onclick="changeGalleryImage(1)">NEXT →</button>
+      </div>
+    </div>
+
+    <p class="detail-note" id="detailNote"></p>
+    <button class="magic-button" type="button" onclick="showPage('supplyPage')">← RETURN TO SUPPLY LIST</button>
+  </article>
+</section>
+
+<script>
+
+/* Magical stars and motes */
+const starContainer = document.getElementById("stars");
+for (let i = 0; i < 65; i++) {
+  const star = document.createElement("span");
+  star.className = "star";
+  star.textContent = "✦";
+  star.style.left = Math.random() * 100 + "%";
+  star.style.top = Math.random() * 100 + "%";
+  star.style.fontSize = (Math.random() * 11 + 5) + "px";
+  star.style.setProperty("--duration", (2 + Math.random() * 4) + "s");
+  star.style.animationDelay = Math.random() * 4 + "s";
+  starContainer.appendChild(star);
+}
+
+const moteContainer = document.getElementById("motes");
+for (let i = 0; i < 22; i++) {
+  const mote = document.createElement("span");
+  mote.className = "mote";
+  mote.style.left = Math.random() * 100 + "%";
+  mote.style.animationDelay = (Math.random() * 16) + "s";
+  mote.style.setProperty("--drift", (10 + Math.random() * 13) + "s");
+  mote.style.setProperty("--sway", (Math.random() * 140 - 70) + "px");
+  moteContainer.appendChild(mote);
+}
+
+/* Navigation */
+function showPage(pageId) {
+  document.querySelectorAll(".page").forEach(page => page.classList.remove("active"));
+  document.getElementById(pageId).classList.add("active");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+/* Envelope opening */
+let letterOpened = false;
+function openLetter() {
+  if (letterOpened) return;
+  letterOpened = true;
+  const envelope = document.getElementById("envelope");
+  const seal = document.getElementById("seal");
+  seal.style.transform = "translateX(-50%) scale(1.55) rotate(18deg)";
+  seal.style.opacity = "0";
+  envelope.classList.add("open");
+  setTimeout(() => showPage("letterPage"), 1150);
+}
+
+/* Book entries: replace the entry text inside each entry property */
+const books = [
+  {
+    name: "The Curious Beginnings of a Most Extraordinary Witch",
+    author: "Kaela Cabajar",
+    description: "A beginner's guide to traverse the chronicle of one's origins, upbringing, and the events that shaped the vast mystery beyond.",
+    note: "Required: One copy.",
+    entry: `<p class="entry-placeholder">
+
+<p>The story began with a rather peculiar young witch by the name of Kaela, though she would much prefer to be called *Khalea*. A blossoming twenty-one-year-old witch, born in the distant lands of Cainta, Rizal, she was raised as the only child of a hardworking single mother. An only child, indeed, and one who would occasionally argue that such a circumstance came with its own peculiar advantages.</p>
+
+<p>Khalea was never quite the sort of child who could be kept in one place for too long. A wanderer by nature, she possessed an insatiable curiosity for the world beyond the little corners she called home. Having seen enough of the world to know that it was neither entirely kind nor entirely cruel, she grew to understand its ways in her own peculiar fashion — not entirely, of course, but enough to get by. These days, she, alongside her mother and grandmother, have settled in the rather peaceful city of San Pablo, Laguna, where one might imagine her adventures have finally come to a halt. One would be terribly mistaken.</p>
+
+<p>As for her disposition? A *jolly dolt*, as she would so fondly describe herself. She is known to burst into bouts of rather maniacal laughter, seemingly convinced that the world has neither the power nor the permission to trouble her for too long. Whether this is a product of her optimism, her peculiar sense of humour, or simply the way her mind works remains a mystery. Whatever the reason, it is this very disposition that makes her such a free-spirited creature.</p>
+
+<p>In stature, Khalea is rather small — *tiny*, as her friends would so mercilessly remind her. She pays little mind to such remarks, however, for what she lacks in height, she more than makes up for in the vastness of her imagination. Her mind, after all, has never been particularly fond of remaining within earthly boundaries. It wanders, it wonders, and occasionally takes her to places far beyond where her feet could ever carry her.</p>
+
+And so, this is where our account begins: with a little witch, a rather wandering mind, an abundance of laughter, and a world yet to be discovered.</p>`
+  },
+  {
+    name: "The Odyssey of Everyday Enchantments",
+    author: "Kaela Cabajar",
+    description: "A comprehensive account of the magical world with illustrated records of present whereabouts, daily affairs, and ongoing adventures.",
+    note: "Required: One copy.",
+    entry: `<p class="entry-placeholder">
+<p>Khalea was everywhere, though not particularly *everywhere* in the physical sense. More often than not, she could be found seated before towering piles of books, scattered notebooks, loose sheets of paper, and an assortment of pens, all of which seemed to demand more of her than she could possibly give. Her mind, meanwhile, had a rather peculiar habit of wandering off at the most inconvenient of times. An Accountancy student by circumstance, or perhaps by some curious twist of fate, she has since attempted to discipline herself into becoming a creature of efficiency. She makes lists, sets schedules, and convinces herself that she has everything under control. Yet, as books continue to pile up, notes mysteriously disappear, and pens run dry at the most unfortunate moments, she occasionally finds herself wondering whether this was ever the path intended for her wandering little soul.</p>
+
+<p>You see, Khalea has entertained quite a number of ambitions in her lifetime. There was once a time when she dreamed of becoming a doctor, though the thought of holding another person's life in her hands frightened her more than she cared to admit. Then came the rather simpler dream of running a little store alongside her grandmother, selling this and that to whoever happened to wander through their doors. A lovely thought, really, had she not feared that her imagination would eventually carry her farther than the little shop and its shelves could ever accommodate.</p>
+
+<p>And so, here she is now, seated before an endless procession of financial statements, ledgers, and accounts, occasionally wondering why on earth the owner of a rather ordinary small business would find it necessary to secure a ten-million-peso loan. Such are the peculiarities of the accounting world, she supposes. There are figures to reconcile, transactions to examine, and numbers that seem to multiply whenever she dares look away. It is, admittedly, a struggle — though one she has grown rather fond of.</p>
+
+<p>For all her wandering, daydreaming, and occasional bouts of academic bewilderment, Khalea finds an odd sense of stillness among the numbers. Perhaps it is the order they demand, the little puzzles they present, or the satisfaction of watching a seemingly tangled account finally balance. Whatever it may be, she has discovered that even a wandering mind can find its way home in the most unexpected of places. And perhaps, just perhaps, she need not choose between a life of imagination and one of numbers. There might be room enough for both.</p>`
+  },
+  {
+    name: "An Extensive Catalogue of Witchcraft, Pastimes and Amusements",
+    author: "Kaela Cabajar",
+    description: "A first-year guide to the art of crafts, pursuits, and recreational activities enjoyed in one's leisure. Here lies the wonders that witchcraft can never let go of.",
+    note: "Required: One copy.",
+    entry: `<p class="entry-placeholder">
+
+<p>Being the wandering soul that she is, Khalea has grown rather fond of an assortment of things. Be it food, activities, or the simple pleasure of doing absolutely nothing, she finds that there is always something worth enjoying in the little things. Curiously enough, despite being such a wanderous little creature, she is more often found sprawled across her favourite little corner, cuddled up with her cat, Zero, who appears to tolerate her affection with considerably less enthusiasm than she would have hoped. One might even say the two share a rather peculiar relationship, what with Khalea's boundless energy and Zero's apparent preference for a quieter existence.</p>
+
+<p>Now, if there is one thing that deserves a special mention, it is her rather impressive relationship with food. Khalea considers herself somewhat of a food connoisseur, possessing a palate that rarely discriminates. If it looks appetising, smells wonderful, or is simply placed within her reach, chances are it will find its way into her stomach. An insatiable, gluttonous little thing, as her mother would occasionally remark. To which Khalea would merely shrug, for she firmly believes that food nourishes far more than the stomach — it enriches the soul, too. And really, what sort of person would allow a perfectly good meal to be ruined by a passing comment?</p>
+
+<p>Of course, books are another matter entirely. Apart from the rather dreadful academic volumes that occupy much of her time, Khalea can often be found with her nose buried in a book of an entirely different nature. Through reading, she allows herself to wander into unfamiliar worlds, meet peculiar characters, and experience adventures that would otherwise remain beyond her reach. She finds the realm of fantasy particularly fascinating, though that, dear reader, is a tale deserving of its very own entry.</p>
+
+And then, there is the matter of noise.
+
+<p>Khalea's little home is hardly ever acquainted with silence. In her spare time, she hums to herself, sings to the walls, or occasionally decides that the entire household ought to partake in whatever musical arrangement she has currently taken a liking to. When she is not humming, she is likely to have music blaring from one corner of the house to another, filling every available space with melodies of her choosing. A singer, she is, though whether her talents are as pleasing to the ears as they are to her own remains a subject of considerable debate.</p>
+
+<p>Such is Khalea in her element: a little food enthusiast, an avid reader, an occasional household performer, and a rather affectionate companion to a cat who may or may not reciprocate the sentiment. She finds joy in the most ordinary of things, and perhaps that is one of her loveliest peculiarities — her remarkable ability to make a little something out of almost nothing.</p>`
+  },
+  {
+    name: "The Compendium of Curious Interests and Peculiar Fascinations",
+    author: "Kaela Cabajar",
+    description: "An introduction to the principle subjects surrounding the wonders and peculiarities that capture the magical world.",
+    note: "Required: One copy.",
+    entry: `<p class="entry-placeholder">
+
+<p>With a peculiar little mind comes an assortment of peculiar little fascinations. Khalea, as one might have already gathered, has never been particularly difficult to amuse. The world, in all its oddities and wonders, has always offered her something worth stopping for.</p>
+
+<p>It began with the skies. Even at a rather tender age, Khalea found herself looking upwards, captivated by the changing hues that accompanied the setting sun. She would watch as the blues slowly surrendered to shades of orange, pink, and violet, each colour blending into another in a manner she could never quite grow tired of. Eventually, simply admiring such beauty with her own two eyes no longer seemed sufficient. She took to photographing these fleeting moments, hoping to preserve a little piece of something that would otherwise disappear before she could properly admire it. To this day, she finds herself reaching for her camera whenever the skies put on one of their magnificent little performances.</p>
+
+Then came the stars.
+
+<p>She grew fascinated by the little specks of light scattered across the vastness of the night sky, particularly by how something seemingly so small could shine so brightly against an otherwise endless darkness. She took an interest in learning about them, though not quite in the scientific sense. Their names and classifications were of little concern to her; it was the stories surrounding them that truly captured her imagination. The myths, the legends, and the little tales that people had woven around these distant lights were far more enchanting to her than any catalogue of constellations. Whether she remembers all that she reads is, unfortunately, another matter entirely. Her wandering mind has a rather unfortunate habit of misplacing information just as quickly as it gathers it. Nevertheless, her fascination remains. For Khalea, every photograph of the skies carries a memory, and perhaps that is why her affection for them has endured through the years. Of all the things she has ever found herself fascinated by, the skies remain a lifelong favourite.</p>
+
+Now, not all of her fascinations are quite as poetic.
+
+<p>She has, for instance, developed a rather peculiar fondness for an unlikely culinary pairing: chicharon dipped in chocolate ice cream. An odd combination, one might argue, and perhaps not something one would readily offer to an unsuspecting guest. Yet, one fateful evening was all it took for her palate to discover what it had apparently been missing all its life. Since then, the unlikely pairing has become a rather cherished craving, particularly whenever her monthly visitor, the Red Lady, comes knocking. Whether this is a culinary masterpiece or a questionable decision is still up for debate. Khalea, however, has long since made up her mind.</p><p>
+
+And then, there are her books.
+
+Once upon a time, the young Khalea was particularly fond of princesses, enchanted kingdoms, and the promise of a lovely happily-ever-after. She adored stories where good triumphed, hearts were mended, and everyone eventually found their way to a beautiful ending. Oh, how bewildered that younger version of herself would be if she could only glimpse the reader she has become! These days, Khalea finds herself drawn to stories that leave a little ache in the heart. She has grown to appreciate the tears, the unresolved endings, the beautiful tragedies, and the bittersweet moments that remind a reader that not every story is obliged to end happily to be worth telling. And yet, her love for fantasy has never quite wavered. If anything, it has only grown deeper, taking her into worlds where magic and sorrow often walk hand in hand.</p>
+
+<p>There are, of course, countless other things that have managed to catch this little witch's attention. Some are fleeting, others enduring; some are rather sensible, while others might raise a questioning brow or two. To catalogue every single one would make for an awfully lengthy account, and we would not want to exhaust our dear reader just yet, would we?</p>
+
+<p>Besides, a curious mind is never quite finished collecting curiosities. There will always be another sunset to photograph, another story to uncover, another peculiar flavour to try, and another little wonder waiting to be noticed.</p>
+
+And so, the compendium ends here — though Khalea's fascinations, much like her wandering mind, are hardly ever finished.</p>`
+  }
+];
+
+/* Equipment
+   Add your own picture file paths inside each images array.
+   These paths are relative to this HTML file.
+*/
+const equipment = [
+  {
+    name: "The Parchment of Forgotten Moments",
+    description: "Every witch or wizard has their own moments. Moments that let them reveal who they are and little stories worth remembering.",
+    note: "Collection of parchment to curate the image of peculiarity.",
+    images: [
+      "images/parchment/photo1.jpg",
+      "images/parchment/photo2.jpg",
+      "images/parchment/photo3.jpg",
+      "images/parchment/photo4.jpg",
+      "images/parchment/photo5.jpg",
+      "images/parchment/photo6.jpg",
+      "images/parchment/photo7.jpg",
+      "images/parchment/photo8.jpg",
+      "images/parchment/photo9.jpg",
+      "images/parchment/photo10.jpg",
+      "images/parchment/photo11.jpg",
+      "images/parchment/photo12.jpg",
+      "images/parchment/photo13.jpg",
+
+    ]
+  },
+  {
+    name: "One Key to Distant Kingdoms",
+    description: "A standard-sized key to open the doors yet to be open. One key to cover all.",
+    note: "Universal, size 3.",
+    images: [
+      "images/key/photo1.jpg",
+      "images/key/photo2.jpg",
+      "images/key/photo3.jpg",
+      "images/key/photo4.jpg",
+      "images/key/photo5.jpg",
+      "images/key/photo6.jpg",
+
+    ]
+  },
+  {
+    name: "The Whispering Shells",
+    description: "Used for storing music and preferred artists.",
+    note: "One set required.",
+    images: [
+      "images/shells/photo1.jpg",
+      "images/shells/photo2.jpg",
+      "images/shells/photo3.jpg",
+      "images/shells/photo4.jpg",
+      "images/shells/photo5.jpg",
+      "images/shells/photo6.jpg",
+      "images/shells/photo7.jpg"
+
+
+    ]
+  },
+  {
+    name: "One Enchanted Locket",
+    description: "An essential instrument that holds the people and memories closest to the heart.",
+    note: "One required.",
+    images: [
+      "images/locket/photo1.jpg",
+      "images/locket/photo2.jpg",
+      "images/locket/photo3.jpg",
+      "images/locket/photo4.jpg",
+      "images/locket/photo5.jpg",
+      "images/locket/photo6.jpg",
+      "images/locket/photo7.jpg",
+      "images/locket/photo8.jpg",
+      "images/locket/photo9.jpg"
+
+
+    ]
+  },
+  {
+    name: "The Goblet of Eternal Comfort",
+    description: "Used to accurately measure potions to suit personal indulgences.",
+    note: "One goblet required.",
+    images: [
+      "images/goblet/photo1.jpg",
+      "images/goblet/photo2.jpg",
+      "images/goblet/photo3.jpg",
+      "images/goblet/photo4.jpg",
+      "images/goblet/photo5.jpg",
+      "images/goblet/photo6.jpg"
+    ]
+  }
+];
+
+/* Create the clickable list */
+function createItems(items, containerId) {
+  const container = document.getElementById(containerId);
+
+  items.forEach((item, index) => {
+    const row = document.createElement("button");
+    row.type = "button";
+    row.className = "supply-item";
+
+    const name = document.createElement("span");
+    name.textContent = (index + 1) + ". " + item.name;
+
+    const view = document.createElement("span");
+    view.textContent = "VIEW ✦";
+
+    row.append(name, view);
+
+    row.addEventListener("click", () => {
+      openItem(item, containerId === "equipmentList");
+    });
+
+    container.appendChild(row);
+  });
+}
+
+/* Equipment galleries: use permanent image paths from the equipment list */
+let activeImageIndex = 0;
+let activeImageUrls = [];
+
+function openItem(item, isEquipment) {
+  document.getElementById("detailIcon").textContent = item.icon;
+  document.getElementById("detailTitle").textContent = item.name;
+  document.getElementById("detailDescription").textContent =
+    item.description || "";
+  document.getElementById("detailNote").textContent = item.note;
+
+  const gallery = document.getElementById("equipmentGallery");
+  const bookScroll = document.getElementById("bookScroll");
+
+  gallery.hidden = !isEquipment;
+  bookScroll.hidden = isEquipment;
+
+  if (!isEquipment) {
+    document.getElementById("bookEntry").innerHTML =
+      item.entry ||
+      `<p class="entry-placeholder">Begin your entry here. Replace this paragraph with your own writing in the HTML code. Add as many paragraphs as you need; the parchment will extend naturally as the entry grows.</p>`;
+  }
+
+  // Load the selected equipment's own photographs.
+  activeImageUrls = isEquipment ? (item.images || []) : [];
+  activeImageIndex = 0;
+
+  renderGallery();
+  showPage("detailPage");
+}
+
+function renderGallery() {
+  const image = document.getElementById("galleryImage");
+  const placeholder = document.getElementById("galleryPlaceholder");
+  const counter = document.getElementById("galleryCounter");
+
+  if (!activeImageUrls.length) {
+    image.classList.remove("visible");
+    image.removeAttribute("src");
+    placeholder.style.display = "block";
+    placeholder.innerHTML = `No photograph has been placed here yet.
+      <span>AN EMPTY PORTRAIT FRAME AWAITS ITS SUBJECT</span>`;
+    counter.textContent = "0 / 0";
+    return;
+  }
+
+  placeholder.style.display = "none";
+  image.classList.remove("visible");
+  image.src = activeImageUrls[activeImageIndex];
+  void image.offsetWidth;
+  image.classList.add("visible");
+  image.alt = "Equipment photograph " + (activeImageIndex + 1);
+
+  image.onerror = () => {
+    image.classList.remove("visible");
+    image.removeAttribute("src");
+    placeholder.style.display = "block";
+    placeholder.innerHTML = `This photograph could not be found.
+      <span>PLEASE CHECK THE IMAGE FILE NAME AND FOLDER</span>`;
+  };
+
+  counter.textContent =
+    (activeImageIndex + 1) + " / " + activeImageUrls.length;
+}
+
+function changeGalleryImage(direction) {
+  if (!activeImageUrls.length) return;
+
+  activeImageIndex =
+    (activeImageIndex + direction + activeImageUrls.length)
+    % activeImageUrls.length;
+
+  renderGallery();
+}
+
+/* Build the two lists */
+createItems(books, "bookList");
+createItems(equipment, "equipmentList");
+
+</script>
+</body>
+</html>
